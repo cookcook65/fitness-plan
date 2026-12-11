@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="训练计划" />
+  <meta name="description" content="基于训记历史数据定制的 12 周上下肢 4 练力量与体能阶段计划，支持手机端随时打卡、组间计时与数据分析。" />
+  <title>12周力量进阶计划 · 移动端在线版</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>12周力量进阶计划</h1>
+        <span class="brand-sub" id="topbar-subtitle">上下肢 4 练 · 阶段一 W1</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-open-timer" title="打开组间计时器" aria-label="打开组间计时器">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-toggle-theme" title="切换深浅色主题" aria-label="切换深浅色主题">
+          <svg id="icon-theme" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Viewport -->
+    <main class="main-content">
+      <!-- TAB 1: 今日计划 -->
+      <section class="view-panel active" id="panel-plan" aria-label="训练计划">
+        <div class="week-strip-wrap">
+          <div class="phase-meta-row">
+            <span class="badge badge-accent" id="phase-badge">阶段一 · 适应与补短板</span>
+            <span class="card-sub tabular" id="phase-rpe">目标强度 RPE 7.0–7.5</span>
+          </div>
+          <div class="week-scroll" id="week-strip" role="tablist" aria-label="选择训练周"></div>
+        </div>
+
+        <div class="day-scroll" id="day-strip" role="tablist" aria-label="选择训练日"></div>
+
+        <div class="session-banner">
+          <div class="session-top">
+            <div>
+              <h2 class="session-title" id="session-title">上肢 A · 推力突破</h2>
+              <p class="session-desc" id="session-desc">建议周一 · 约 55 分钟</p>
+            </div>
+            <span class="badge badge-muted tabular" id="session-progress-badge">0 / 20 组</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="session-progress-bar" style="width: 0%"></div>
+          </div>
+          <div class="session-stats">
+            <span id="session-week-tip">点击下方每组按钮即可打卡，数据自动保存在本机</span>
+            <button class="rest-pill" id="btn-reset-day" style="height:26px;font-size:11.5px;">清空本日打卡</button>
+          </div>
+        </div>
+
+        <div class="exercise-list" id="exercise-list"></div>
+      </section>
+
+      <!-- TAB 2: 阶段路线 -->
+      <section class="view-panel" id="panel-roadmap" aria-label="阶段路线">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">12 周周期推进策略</h2>
+              <div class="card-sub">适配你每周 3.2–4 练、单次 50 分钟的真实节奏</div>
+            </div>
+            <span class="badge badge-accent">上下肢 4 练</span>
+          </div>
+          <p class="diag-body" style="margin:0;">
+            从原先的「单部位 5 分化」调整为<strong>「上肢 A / 下肢 A / 上肢 B / 下肢 B」</strong>滚动循环：即使某周忙到只练 3 次，只需顺延下一次课表，绝不漏练任何部位；大肌群刺激频率从每 8–10 天 1 次提升至每周 2 次。
+          </p>
+        </div>
+
+        <div class="phase-list" id="phase-list"></div>
+
+        <!-- 1RM & 双重递增计算器 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1RM 与递增参考计算器</h2>
+              <div class="card-sub">输入当前训练重量与完成次数</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="calc-weight">当前重量 (kg)</label>
+              <input class="log-input tabular" id="calc-weight" type="number" step="0.5" value="52.5" />
+            </div>
+            <div class="field">
+              <label for="calc-reps">完成次数 (reps)</label>
+              <input class="log-input tabular" id="calc-reps" type="number" min="1" max="30" value="8" />
+            </div>
+          </div>
+          <div class="macro-grid" id="calc-result" style="margin-top:12px;">
+            <div class="macro-box">
+              <div class="m-val tabular" id="calc-1rm">66.5 kg</div>
+              <div class="m-lbl">估算 1RM</div>
+            </div>
+            <div class="macro-box">
+              <div class="m-val tabular" id="calc-80">53.0 kg</div>
+              <div class="m-lbl">80% (6–8次)</div>
+            </div>
+            <div class="macro-box">
+              <div class="m-val tabular" id="calc-deload">42.0 kg</div>
+              <div class="m-lbl">W12 减载(80%)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 数据分析 -->
+      <section class="view-panel" id="panel-analytics" aria-label="历史数据分析">
+        <div class="card" style="padding:14px 16px;">
+          <div class="phase-meta-row">
+            <div>
+              <h2 class="card-title">训记历史训练复盘</h2>
+              <div class="card-sub">统计周期：2026.08.16 – 2026.12.07（近 4 个月）</div>
+            </div>
+            <span class="badge badge-ok">已去重</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- 肌群分布 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">各部位有效组数分布</h2>
+              <div class="card-sub">近 4 个月累计正式组（橙色标出薄弱部位）</div>
+            </div>
+          </div>
+          <div class="bar-list" id="part-bars"></div>
+        </div>
+
+        <!-- 核心动作进步曲线 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">核心动作力量趋势</h2>
+              <div class="card-sub" id="lift-chart-sub">历史最大工作重量与估算 1RM</div>
+            </div>
+            <span class="badge badge-accent tabular" id="lift-target-badge">目标 100kg×5</span>
+          </div>
+          <div class="pill-tabs" id="lift-tabs"></div>
+          <div class="chart-wrap" id="lift-chart"></div>
+        </div>
+
+        <!-- 周容量趋势 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">每周训练容量走势 (kg)</h2>
+              <div class="card-sub">W39–W41 为国庆休整，11 月起稳定 3–4 练/周</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="weekly-chart"></div>
+        </div>
+
+        <!-- 诊断结论 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">体能诊断与破局要点</h2>
+              <div class="card-sub">为什么为你设计这套 12 周计划</div>
+            </div>
+          </div>
+          <div class="diag-list" id="diag-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 体测与营养 -->
+      <section class="view-panel" id="panel-body" aria-label="体测与营养">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">身体成分变化</h2>
+              <div class="card-sub">上次记录距今近 4 个月，建议每周一晨起空腹打卡</div>
+            </div>
+            <span class="badge badge-ok">瘦体重 +4.9kg</span>
+          </div>
+          <table class="mini-table tabular">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th class="num">体重</th>
+                <th class="num">体脂率</th>
+                <th class="num">估算瘦体重</th>
+              </tr>
+            </thead>
+            <tbody id="body-table-body"></tbody>
+          </table>
+
+          <div class="form-grid" style="margin-top:14px;">
+            <div class="field">
+              <label for="input-bw">今日体重 (kg)</label>
+              <input class="log-input tabular" id="input-bw" type="number" step="0.1" placeholder="如 83.2" />
+            </div>
+            <div class="field">
+              <label for="input-bf">体脂率 (%)</label>
+              <input class="log-input tabular" id="input-bf" type="number" step="0.1" placeholder="如 18.2" />
+            </div>
+          </div>
+          <button class="btn" id="btn-save-body" style="width:100%;margin-top:10px;">保存体测记录（本机）</button>
+        </div>
+
+        <!-- 营养建议 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">84kg / 19% 体脂 · 增肌减脂营养参考</h2>
+              <div class="card-sub">采用「高蛋白 + 碳水循环」，稳步推向 15–16% 体脂</div>
+            </div>
+          </div>
+
+          <div class="diag-list">
+            <div class="diag-item">
+              <div class="diag-head">
+                <span>力量训练日（每周 4 天）</span>
+                <span class="badge badge-accent tabular">~2,450 kcal</span>
+              </div>
+              <div class="macro-grid">
+                <div class="macro-box"><div class="m-val tabular">170g</div><div class="m-lbl">蛋白质</div></div>
+                <div class="macro-box"><div class="m-val tabular">275g</div><div class="m-lbl">碳水化合物</div></div>
+                <div class="macro-box"><div class="m-val tabular">65g</div><div class="m-lbl">优质脂肪</div></div>
+              </div>
+            </div>
+
+            <div class="diag-item">
+              <div class="diag-head">
+                <span>休息 / 有氧日（每周 3 天）</span>
+                <span class="badge badge-info tabular">~2,150 kcal</span>
+              </div>
+              <div class="macro-grid">
+                <div class="macro-box"><div class="m-val tabular">170g</div><div class="m-lbl">蛋白质</div></div>
+                <div class="macro-box"><div class="m-val tabular">195g</div><div class="m-lbl">碳水化合物</div></div>
+                <div class="macro-box"><div class="m-val tabular">70g</div><div class="m-lbl">优质脂肪</div></div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="milestone-list" style="margin-top:12px;">
+            <li><strong>蛋白质优先</strong>：每公斤瘦体重约 2.4g（每日 165–175g），可分 3–4 餐摄入（如鸡胸/瘦牛肉/鱼虾/鸡蛋 + 练后 1 勺乳清蛋白）。</li>
+            <li><strong>练前练后碳水</strong>：训练前 60–90 分钟摄入 40–60g 快中碳（香蕉/吐司/米饭），保证卧推与深蹲输出质量。</li>
+            <li><strong>补剂与恢复</strong>：每日饮水 2.8–3.2L；肌酸 5g/天（如已使用可坚持）；睡眠尽量保证 7–8 小时。</li>
+          </ul>
+        </div>
+
+        <!-- 手机端使用提示与备份 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">手机主屏幕安装 & 数据备份</h2>
+              <div class="card-sub">打卡记录保存在手机浏览器本地，随时离线可用</div>
+            </div>
+          </div>
+          <p class="diag-body" style="margin:0 0 12px;">
+            <strong>iPhone Safari</strong>：点底部分享按钮 →「添加到主屏幕」<br/>
+            <strong>Android Chrome / 微信</strong>：点右上角菜单 →「添加到主屏幕 / 浏览器打开」
+          </p>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary" id="btn-export-data" style="flex:1;">导出打卡备份</button>
+            <button class="btn btn-secondary" id="btn-import-data" style="flex:1;">导入备份</button>
+          </div>
+          <input type="file" id="import-file-input" accept="application/json" style="display:none;" />
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Rest Timer Dock -->
+    <div class="timer-dock" id="timer-dock" role="region" aria-label="组间休息计时器">
+      <div class="timer-left">
+        <span class="timer-label" id="timer-label">组间休息倒计时</span>
+        <span class="timer-clock tabular" id="timer-clock">01:30</span>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn" id="timer-minus">-15s</button>
+        <button class="timer-btn" id="timer-plus">+15s</button>
+        <button class="timer-btn primary" id="timer-toggle">开始</button>
+        <button class="timer-btn" id="timer-close" aria-label="关闭计时器">✕</button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <div class="bottom-nav-inner">
+        <button class="nav-item active" data-tab="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>今日计划</span>
+        </button>
+        <button class="nav-item" data-tab="roadmap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
+          </svg>
+          <span>阶段路线</span>
+        </button>
+        <button class="nav-item" data-tab="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+          </svg>
+          <span>数据分析</span>
+        </button>
+        <button class="nav-item" data-tab="body">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/>
+          </svg>
+          <span>体测营养</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
